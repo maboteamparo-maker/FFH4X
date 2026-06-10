@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFH4X</title>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --panel-bg: #1f2833;
+            --accent-color: #00ffcc;
+            --text-color: #ffffff;
+            --text-secondary: #c5a059;
+            --danger-color: #ff3333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Botão para flutuar/mostrar o painel caso seja escondido */
+        #btn-abrir {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(31, 40, 51, 0.9);
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 0 15px var(--accent-color);
+            z-index: 1000;
+        }
+
+        /* Container do Painel */
+        .painel-container {
+            width: 380px;
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-color);
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.3);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Header do Painel */
+        .painel-header {
+            background: #151a22;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+        }
+
+        .painel-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .btn-esconder {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .btn-esconder:hover {
+            background: #cc0000;
+            box-shadow: 0 0 10px var(--danger-color);
+        }
+
+        /* Conteúdo do Painel */
+        .painel-content {
+            padding: 20px;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        /* Customização da Barra de Rolagem */
+        .painel-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .painel-content::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 10px;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 15px 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-left: 3px solid var(--accent-color);
+            padding-left: 8px;
+        }
+
+        /* Estilo dos Toggles (Botões ON/OFF) */
+        .control-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.03);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 45px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(21px);
+        }
+
+        /* Estilo dos Sliders (Barras de progresso) */
+        .range-container {
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.03);
+            padding: 10px 12px;
+            border-radius: 6px;
+        }
+
+        .range-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .range-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            background: #333;
+            height: 6px;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+
+        /* Grupo de Botões de Alvo (Cabeça, Pescoço, Peito) */
+        .aim-target-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .btn-target {
+            flex: 1;
+            background: #151a22;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #aaa;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .btn-target.active {
+            background: rgba(0, 255, 204, 0.1);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+        }
+
+        /* Rodapé e Botão de Injetar */
+        .painel-footer {
+            padding: 15px 20px;
+            background: #151a22;
+            border-top: 1px solid rgba(0, 255, 204, 0.1);
+            text-align: center;
+        }
+
+        .btn-injetar {
+            width: 100%;
+            background: linear-gradient(45deg, #00ffcc, #00a3ff);
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .btn-injetar:hover {
+            box-shadow: 0 0 15px var(--accent-color);
+            transform: scale(1.02);
+        }
+
+        .btn-injetar:disabled {
+            background: #333;
+            color: #777;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="btn-abrir" onclick="togglePainel(true)">MOSTRAR FFH4X</button>
+
+    <div class="painel-container" id="painel">
+        <div class="painel-header">
+            <h1>FFH4X</h1>
+            <button class="btn-esconder" onclick="togglePainel(false)">MINIMIZAR</button>
+        </div>
+
+        <div class="painel-content">
+            
+            <div class="section-title">Local do Aimbot</div>
+            <div class="aim-target-group">
+                <button class="btn-target active" onclick="setTarget(this, 'Cabeça')">Cabeça</button>
+                <button class="btn-target" onclick="setTarget(this, 'Pescoço')">Pescoço</button>
+                <button class="btn-target" onclick="setTarget(this, 'Peito')">Peito</button>
+            </div>
+
+            <div class="section-title">Ajustes de Sensibilidade (Slides)</div>
+            
+            <div class="range-container">
+                <div class="range-label"><span>Aimbot FOV</span><span id="v-fov">50°</span></div>
+                <input type="range" class="range-slider" min="1" max="360" value="50" oninput="updateSlider(this, 'v-fov')">
+            </div>
+
+            <div class="range-container">
+                <div class="range-label"><span>Sensibilidade Regulável</span><span id="v-sens">80%</span></div>
+                <input type="range" class="range-slider" min="1" max="100" value="80" oninput="updateSlider(this, 'v-sens')">
+            </div>
+
+            <div class="range-container">
+                <div class="range-label"><span>Velocidade de Puxada</span><span id="v-speed">5x</span></div>
+                <input type="range" class="range-slider" min="1" max="20" value="5" oninput="updateSlider(this, 'v-speed', 'x')">
+            </div>
+
+            <div class="range-container">
+                <div class="range-label"><span>Distância Máxima</span><span id="v-dist">250m</span></div>
+                <input type="range" class="range-slider" min="50" max="500" value="250" oninput="updateSlider(this, 'v-dist', 'm')">
+            </div>
+
+            <div class="section-title">Funções Extras</div>
+
+            <div class="control-group">
+                <span>Aimbot Ativo</span>
+                <label class="switch">
+                    <input type="checkbox" checked onchange="resetInjetarBotao()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <span>Aim Lock (Trancar Mira)</span>
+                <label class="switch">
+                    <input type="checkbox" onchange="resetInjetarBotao()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <span>ESP Linha (Laser)</span>
+                <label class="switch">
+                    <input type="checkbox" onchange="resetInjetarBotao()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <span>ESP Caixa (Box)</span>
+                <label class="switch">
+                    <input type="checkbox" onchange="resetInjetarBotao()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <span>Anti-Ban Bypass</span>
+                <label class="switch">
+                    <input type="checkbox" checked onchange="resetInjetarBotao()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+        </div>
+
+        <div class="painel-footer">
+            <button class="btn-injetar" id="btn-injetar" onclick="injetarCodigos()">Injetar Códigos</button>
+        </div>
+    </div>
+
+    <script>
+        const btnInjetar = document.getElementById('btn-injetar');
+        const painel = document.getElementById('painel');
+        const btnAbrir = document.getElementById('btn-abrir');
+
+        // Função para atualizar os valores dos Slides em tempo real
+        function updateSlider(element, displayId, unit = '%') {
+            if(unit === '°' || unit === 'x' || unit === 'm') {
+                document.getElementById(displayId).innerText = element.value + unit;
+            } else {
+                document.getElementById(displayId).innerText = element.value + '%';
+            }
+            resetInjetarBotao(); // Reseta o botão de injetar ao mexer
+        }
+
+        // Função para alternar os botões de Alvo (Cabeça, Pescoço, Peito)
+        function setTarget(button, targetName) {
+            // Remove a classe ativo de todos os botões do grupo
+            document.querySelectorAll('.btn-target').forEach(btn => btn.classList.remove('active'));
+            // Adiciona no botão clicado
+            button.classList.add('active');
+            
+            resetInjetarBotao(); // Reseta o botão de injetar ao mexer
+        }
+
+        // Reseta o botão de injetar para o estado inicial se houver modificações
+        function resetInjetarBotao() {
+            if (btnInjetar.disabled || btnInjetar.innerText === "CÓDIGOS INJETADOS COM SUCESSO") {
+                btnInjetar.innerText = "Injetar Códigos";
+                btnInjetar.disabled = false;
+                btnInjetar.style.background = "linear-gradient(45deg, #00ffcc, #00a3ff)";
+                btnInjetar.style.color = "#000";
+            }
+        }
+
+        // Sistema lógico do Botão Injetar (Temporizador de 5 segundos)
+        function injetarCodigos() {
+            btnInjetar.disabled = true;
+            btnInjetar.innerText = "INJETANDO CÓDIGOS...";
+            btnInjetar.style.background = "#555";
+            btnInjetar.style.color = "#fff";
+
+            setTimeout(() => {
+                btnInjetar.innerText = "CÓDIGOS INJETADOS COM SUCESSO";
+                btnInjetar.style.background = "#00ffcc";
+                btnInjetar.style.color = "#000";
+                btnInjetar.style.boxShadow = "0 0 15px #00ffcc";
+            }, 5000); // 5000 milissegundos = 5 segundos
+        }
+
+        // Função para Esconder / Mostrar o painel completo
+        function togglePainel(show) {
+            if (show) {
+                painel.style.display = "block";
+                btnAbrir.style.display = "none";
+            } else {
+                painel.style.display = "none";
+                btnAbrir.style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>
